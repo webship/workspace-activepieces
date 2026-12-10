@@ -1,0 +1,114 @@
+{
+  "name": "@webship.co/workspace-activepieces",
+  "version": "1.0.0",
+  "description": "Activepieces for Webship Workspace: the builder (`cmd-activepieces-project.sh`) in every sites folder, which runs the Community Edition of an Activepieces release from its official image by digest with PostgreSQL, the step pack for Activepieces wired into the testing setup of such a project, and its AI items.",
+  "main": "dist/src/index.js",
+  "types": "dist/src/index.d.ts",
+  "license": "ISC",
+  "engines": {
+    "node": ">=24"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/webship/workspace-activepieces.git"
+  },
+  "files": [
+    "dist/src",
+    "ai",
+    "commands",
+    "features",
+    "scripts",
+    "testing",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "assets"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepare": "npm run build",
+    "test": "npm run build && node --test dist/tests/*.test.js",
+    "lint": "tsc -p tsconfig.json --noEmit"
+  },
+  "workspacePlugin": {
+    "name": "activepieces",
+    "label": "Activepieces",
+    "summary": "Run Activepieces, the open-source automations platform",
+    "needs": [
+      [
+        "dev",
+        "test",
+        "sandboxes",
+        "demos"
+      ],
+      "ai-agents",
+      "ai-skills",
+      "ai-commands",
+      "ai-prompts"
+    ],
+    "commands": {
+      "types": [
+        "sites"
+      ],
+      "workspaces": [
+        "dev",
+        "test",
+        "sandboxes",
+        "demos"
+      ],
+      "files": [
+        "commands/cmd-activepieces-project.sh"
+      ]
+    },
+    "scripts": {
+      "functions": [
+        "scripts/functions/fun-activepieces.sh"
+      ],
+      "args": [
+        "scripts/args/arg-activepieces.sh"
+      ],
+      "machine": [
+        "scripts/activepieces-accounts.py",
+        "testing/site.feature"
+      ]
+    },
+    "ai": {
+      "agents": [
+        "ai/agents/activepieces-builder.md",
+        "ai/agents/activepieces-tester.md"
+      ],
+      "skills": [
+        "ai/skills/activepieces-scenarios"
+      ],
+      "commands": [
+        "ai/commands/activepieces-test.md"
+      ],
+      "prompts": [
+        "ai/prompts/activepieces-build-and-test.md",
+        "ai/prompts/activepieces-scenarios-for-a-project.md"
+      ]
+    },
+    "features": [
+      "features/activepieces.feature",
+      "features/activepieces-runtimes.feature"
+    ],
+    "featuresSite": "cmd-activepieces-project.sh ci-activepieces --install --runtime docker"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@webship.co/workspace-plugin-api": "^1.0.13",
+    "typescript": "^5.9.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "webship",
+    "workspace",
+    "plugin",
+    "activepieces",
+    "automation",
+    "ddev",
+    "docker"
+  ]
+}

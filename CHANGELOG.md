@@ -1,0 +1,16 @@
+# Changelog
+
+All notable changes on the `1.0.x` branch of `@webship.co/workspace-activepieces`, newest first.
+The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and the project uses
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [1.0.0] - 2026-12-10
+
+### Added
+
+- feat: [#1](https://github.com/webship/workspace-activepieces/issues/1) Add the Activepieces plugin: the builder on DDEV and Docker, the accounts, the step pack in the testing setup and its AI items ([#2](https://github.com/webship/workspace-activepieces/pull/2))
+
+[Unreleased]: https://github.com/webship/workspace-activepieces/compare/v1.0.0...1.0.x
+[1.0.0]: https://github.com/webship/workspace-activepieces/releases/tag/v1.0.0
