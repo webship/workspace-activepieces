@@ -212,6 +212,9 @@ function activepieces_runtime_config() {
     'ENTRYPOINT ["tini", "--"]' \
     "# The image's health check asks the app on \${AP_PORT:-80}: the port the stack serves on, so it asks the right one." \
     "ENV AP_PORT=${ACTIVEPIECES_STACK_PORT}" \
+    "# Its first start runs the migrations and loads the pieces: past the image's 60-second start period on a CI runner," \
+    "# where the stack's start then gave up on an unhealthy container. The same check, with ten minutes to start." \
+    'HEALTHCHECK --interval=10s --timeout=5s --start-period=600s --retries=5 CMD curl -fsS "http://localhost:${AP_PORT:-80}/api/v1/health" || exit 1' \
     | rt_web_build activepieces || return 1 ;
   rt_serve "${ACTIVEPIECES_STACK_PORT}" "$(activepieces_serve_line)" ;
 }

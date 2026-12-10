@@ -12,5 +12,9 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 - feat: [#1](https://github.com/webship/workspace-activepieces/issues/1) Add the Activepieces plugin: the builder on DDEV and Docker, the accounts, the step pack in the testing setup and its AI items ([#2](https://github.com/webship/workspace-activepieces/pull/2))
 
+### Fixed
+
+- fix: [#3](https://github.com/webship/workspace-activepieces/issues/3) Docker Compose: give the platform's first start ten minutes before its health check counts ([#4](https://github.com/webship/workspace-activepieces/pull/4))
+
 [Unreleased]: https://github.com/webship/workspace-activepieces/compare/v1.0.0...1.0.x
 [1.0.0]: https://github.com/webship/workspace-activepieces/releases/tag/v1.0.0
