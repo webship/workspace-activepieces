@@ -38,7 +38,8 @@ building and testing Activepieces projects), each listed in the workspace folder
   (`docker-entrypoint.sh`) is the server, on port 8080: the stack runs it as the host's user, who may not take port
   80. What the app writes in its own folder (the pieces it loads, the in-memory queue's files) is given to that user
   at the build; the image's entrypoint is cut down to `tini`, so the stack's start runs, and `AP_PORT` is set in the
-  image, so its own health check asks the right port.
+  image, so its own health check asks the right port, with ten minutes for the first start (the migrations and the
+  pieces).
 
 ### Community Edition only
 

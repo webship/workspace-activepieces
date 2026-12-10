@@ -259,7 +259,7 @@ test('on docker: the image as the stack, its pieces\' folder given to the stack\
   assert.match(r.calls, /ddev config --project-type=generic --webserver-type=generic --docroot= --database=postgres:17 --project-name=ap5/);
   assert.match(r.calls, /^rt_claim activepieces$/m);
   assert.ok(r.calls.includes(`rt_stack image ${IMAGE}\n`));
-  assert.match(r.calls, /^rt_web_build activepieces: RUN mkdir -p \/usr\/src\/app\/cache \/usr\/src\/app\/redis-binaries && chown www-data:www-data \/usr\/src\/app && chown -R www-data:www-data \/usr\/src\/app\/cache \/usr\/src\/app\/redis-binaries ENTRYPOINT \["tini", "--"\] ENV AP_PORT=8080 $/m, 'the image\'s entrypoint cut down to tini, so the stack\'s start runs');
+  assert.match(r.calls, /^rt_web_build activepieces: RUN mkdir -p \/usr\/src\/app\/cache \/usr\/src\/app\/redis-binaries && chown www-data:www-data \/usr\/src\/app && chown -R www-data:www-data \/usr\/src\/app\/cache \/usr\/src\/app\/redis-binaries ENTRYPOINT \["tini", "--"\] ENV AP_PORT=8080 HEALTHCHECK --interval=10s --timeout=5s --start-period=600s --retries=5 CMD curl -fsS "http:\/\/localhost:\$\{AP_PORT:-80\}\/api\/v1\/health" \|\| exit 1 $/m, 'the image\'s entrypoint cut down to tini, so the stack\'s start runs');
   assert.match(r.calls, /^rt_serve 8080 set -a ; \. \.\/\.webship-activepieces\/activepieces\.env ; set \+a ; cd \/usr\/src\/app && exec \.\/docker-entrypoint\.sh$/m);
   assert.match(r.calls, /^rt_memory web 4g\nrt_memory db 1g\nrt_memory mail 128m$/m, 'the app, its database and the stack\'s mail catcher capped');
   const env = fs.readFileSync(path.join(root, 'dev', 'ap5', '.webship-activepieces', 'activepieces.env'), 'utf8');
