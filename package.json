@@ -1,6 +1,6 @@
 {
   "name": "@webship.co/workspace-activepieces",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Activepieces for Webship Workspace: the builder (`cmd-activepieces-project.sh`) in every sites folder, which runs the Community Edition of an Activepieces release from its official image by digest with PostgreSQL, the step pack for Activepieces wired into the testing setup of such a project, and its AI items.",
   "main": "dist/src/index.js",
   "types": "dist/src/index.d.ts",
