@@ -1,0 +1,13 @@
+{
+  "--install` from a": "--install` من",
+  ".ddev.site. The first account, administrator@example.com, is the platform's": ".ddev.site. الحساب الأول، administrator@example.com، هو حساب",
+  "` sets up": "` يُعدّ",
+  "activepieces`": "activepieces`",
+  "admin, made at the first start, its password in": "مدير المنصة، يُنشأ عند أول تشغيل، وكلمة مروره في",
+  "invites and signs up the member member@example.com (its password in .webship-activepieces/). `bash cmd-tools-testing.sh": "يدعو العضو member@example.com ويسجّله (وكلمة مروره في .webship-activepieces/). `bash cmd-tools-testing.sh",
+  "Its database is the core's PostgreSQL: the row's Backup and Restore dump and load it. `bash cmd-tools-add-users.sh": "قاعدة بياناته هي PostgreSQL الخاصة بالنواة: يفرّغها زرّا النسخ الاحتياطي والاستعادة في الصف ويحمّلانها. `bash cmd-tools-add-users.sh",
+  "its official image on GHCR by digest, with the project's PostgreSQL 17, with `bash cmd-activepieces-project.sh": "صورته الرسمية على GHCR حسب البصمة، مع PostgreSQL 17 الخاصة بالمشروع، بالأمر `bash cmd-activepieces-project.sh",
+  "sites folder (dev, test, sandboxes, demos), at https://": "مجلد مواقع (dev وtest وsandboxes وdemos)، على https://",
+  "Activepieces": "Activepieces",
+  "Run Activepieces, the open-source automations platform": "تشغيل Activepieces، منصة الأتمتة مفتوحة المصدر"
+}

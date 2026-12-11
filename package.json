@@ -22,13 +22,15 @@
     "README.md",
     "CHANGELOG.md",
     "LICENSE",
-    "assets"
+    "assets",
+    "i18n"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "prepare": "npm run build",
     "test": "npm run build && node --test dist/tests/*.test.js",
-    "lint": "tsc -p tsconfig.json --noEmit"
+    "lint": "tsc -p tsconfig.json --noEmit",
+    "i18n": "node ${WORKSPACE_APP:-node_modules/@webship.co/workspace/core/workspace-app}/i18n-extract.mts --dir ."
   },
   "workspacePlugin": {
     "name": "activepieces",
@@ -92,11 +94,14 @@
       "features/activepieces.feature",
       "features/activepieces-runtimes.feature"
     ],
-    "featuresSite": "cmd-activepieces-project.sh ci-activepieces --install --runtime docker"
+    "featuresSite": "cmd-activepieces-project.sh ci-activepieces --install --runtime docker",
+    "translations": {
+      "ar": "i18n/ar.json"
+    }
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
-    "@webship.co/workspace-plugin-api": "^1.0.13",
+    "@webship.co/workspace-plugin-api": "^1.0.14",
     "typescript": "^5.9.0"
   },
   "publishConfig": {
