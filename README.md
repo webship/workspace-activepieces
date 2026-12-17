@@ -7,6 +7,10 @@
 
 # @webship.co/workspace-activepieces
 
+<!-- links:start -->
+**Links:** [npm](https://www.npmjs.com/package/@webship.co/workspace-activepieces) · [GitHub](https://github.com/webship/workspace-activepieces) · [Issues](https://github.com/webship/workspace-activepieces/issues) · [Changelog](https://github.com/webship/workspace-activepieces/blob/1.0.x/CHANGELOG.md) · [Docs](https://webship.co/docs/webship-workspace/1.0.x/plugins/activepieces) · [Webship Workspace](https://webship.co/docs/webship-workspace/1.0.x)
+<!-- links:end -->
+
 Activepieces for the [Webship Workspace](https://github.com/webship/workspace) dashboard: a builder that runs
 [Activepieces](https://github.com/activepieces/activepieces), the open-source automations platform, from its official
 image with the project's PostgreSQL; the [step pack for Activepieces](https://github.com/webship/activepieces-steps)
@@ -54,7 +58,7 @@ The builder pins one release, in one place: `ACTIVEPIECES_IMAGE` in `scripts/fun
 newer one: read its digest (`docker buildx imagetools inspect ghcr.io/activepieces/activepieces:<release>`), put it
 and its name there (and in the step pack's demo), and run the proofs of the Runtimes table again.
 
-## Use it
+## Install
 
 ```bash
 cd ~/workspace
@@ -63,6 +67,8 @@ bash core/scripts/plugins.sh --activate activepieces --with-needs    # plugins.a
 bash core/scripts/plugins.sh --install activepieces                  # the builder, functions, args, AI items
 bash core/scripts/plugins.sh --configure activepieces                # nothing to configure: it has no settings file
 ```
+
+Or the same steps with the core's command line, from the workspace: `webship-workspace plugin require activepieces --with-needs`, then `plugin activate`, `plugin install` (and `plugin configure`) with the same name.
 
 The same four steps are buttons on the dashboard's **Settings → Plugins** page.
 
@@ -100,6 +106,14 @@ accounts are made from this machine through the project's address, with the Pyth
 | `ai/` | The agents, the skill, the command and the prompts |
 | `src/index.ts` | `register(api)`: what the assistant is told about Activepieces here |
 | `features/activepieces.feature`, `features/activepieces-runtimes.feature` | Scenarios for the dashboard's own browser suite |
+
+## Users and roles
+
+None yet: the plugin makes no test account today.
+
+More roles: planned (`administrator`, `member`).
+
+Roles as Activepieces documents them: https://github.com/activepieces/activepieces/blob/main/brain/knowledge/platform-editions-ee/ee-projects-rbac.md
 
 ## The commands
 
