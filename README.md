@@ -130,6 +130,13 @@ The builder deletes a project of the same name first. The project's folder holds
 `activepieces-accounts.py`. The first start runs the migrations; the platform then fetches its pieces' metadata in the
 background for some minutes, and a piece shows in the builder's picker once it is there.
 
+On DDEV the app starts only once PostgreSQL is healthy, and its worker runs one flow at a time
+(`AP_WORKER_CONCURRENCY=1`). `ddev config` and `ddev start` run one at a time on the machine: the builder holds the
+lock the dashboard and the core's ddev wrapper hold (`.ddev-router.lock` in the workspace folder; `WORKSPACE_DDEV_LOCK`
+names another file), so two builds never recreate DDEV's router at once. The builder waits for the app by asking it
+again, not by sleeping. Two optional keys in `core/config/plugin.activepieces.settings.yml` set how long: `wait` (the
+seconds it waits for the app to answer, 600 by default) and `lock_wait` (the seconds it waits for the lock, 1800).
+
 ### Backup and restore
 
 The database is the project's PostgreSQL: the row's Backup archives the folder and dumps the database with the core's

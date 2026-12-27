@@ -6,6 +6,14 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+## [1.0.4] - 2026-12-27
+
+### Fixed
+
+- The builder takes the machine's ddev lock around `ddev config`, `ddev start` and the delete before a build; the app
+  starts only once PostgreSQL is healthy; the wait for the app is curl asking again, `wait` and `lock_wait` in the
+  plugin's settings file; the worker runs one flow at a time (#13).
+
 ## [1.0.3] - 2026-12-17
 
 ### Changed
