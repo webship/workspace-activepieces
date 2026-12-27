@@ -113,6 +113,8 @@ function activepieces_write_env() {
       echo "AP_POSTGRES_PASSWORD=db"
       # The queue in the app's memory: no Redis service to run.
       echo "AP_REDIS_TYPE=MEMORY"
+      # One flow at a time (the default is 5): the machine is shared with other builds.
+      echo "AP_WORKER_CONCURRENCY=1"
     } > "${own}/activepieces.env"
   ) ;
 }
@@ -145,8 +147,11 @@ function activepieces_write_ddev_config() {
     echo "    restart: \"no\""
     echo "    env_file:"
     echo "      - ../${ACTIVEPIECES_OWN}/activepieces.env"
+    # Only once PostgreSQL answers (DDEV's health check of db): started before it, the app exits at once, and DDEV's
+    # nginx in front of it with it.
     echo "    depends_on:"
-    echo "      - db"
+    echo "      db:"
+    echo "        condition: service_healthy"
     echo "    labels:"
     echo "      com.ddev.site-name: \${DDEV_SITENAME}"
     echo "      com.ddev.approot: \${DDEV_APPROOT}"
@@ -252,21 +257,27 @@ function activepieces_accounts() {
   esac
 }
 
-# The app answers its flags, from this machine.
+# The app answers its flags, from this machine; with a number of seconds, curl asks again every five seconds until
+# it answers, for up to that long.   activepieces_healthy <project folder> [<seconds>]
 function activepieces_healthy() {
-  local project_path="$1" url ;
+  local project_path="$1" limit="${2:-}" url ;
   url="$(cd "${project_path}" && PROJECT_NAME="$(basename "${project_path}")" activepieces_url)" ;
+  if [ -n "${limit}" ] ; then
+    curl -kfsS -o /dev/null --retry "${limit}" --retry-delay 5 --retry-all-errors --retry-max-time "${limit}" --max-time 10 \
+      "${url}/api/v1/flags" < /dev/null > /dev/null 2>&1 ;
+    return $? ;
+  fi
   [ "$(curl -ks -o /dev/null -w '%{http_code}' --max-time 10 "${url}/api/v1/flags")" = 200 ] ;
 }
 
-# Wait for the app to answer, up to 10 minutes (its first start runs its migrations).
+# Wait for the app to answer its flags (its first start runs its migrations): curl asks again every five seconds until
+# it answers, for up to plugin_activepieces_wait seconds (core/config/plugin.activepieces.settings.yml, 600 by
+# default).
 function activepieces_wait() {
-  local project_path="$1" attempt ;
-  for attempt in $(seq 1 120) ; do
-    activepieces_healthy "${project_path}" && return 0 ;
-    sleep 5 ;
-  done
-  echo "Activepieces does not answer." ;
+  local project_path="$1" limit="${plugin_activepieces_wait:-600}" ;
+  [[ "${limit}" =~ ^[1-9][0-9]*$ ]] || limit=600 ;
+  activepieces_healthy "${project_path}" "${limit}" && return 0 ;
+  echo "Activepieces does not answer within ${limit} s." ;
   return 1 ;
 }
 
@@ -293,16 +304,16 @@ function activepieces_build() {
   local project_path="${WORKSPACE_ROOT}/${doc_name}/${PROJECT_NAME}" ;
 
   cd ${WORKSPACE_ROOT}/${doc_name} || exit 1 ;
-  drop_database ;
+  activepieces_ddev_locked drop_database ;
   rm -rf "${PROJECT_NAME:?}" ;
   mkdir -p "${PROJECT_NAME}" ;
   cd "${project_path}" || exit 1 ;
 
   if [ "${runtime}" == 'ddev' ] ; then
-    ddev config --project-type=php --docroot="" --database="${ACTIVEPIECES_DATABASE}" --project-name=${PROJECT_NAME} --auto < /dev/null || exit 1 ;
+    activepieces_ddev_locked ddev config --project-type=php --docroot="" --database="${ACTIVEPIECES_DATABASE}" --project-name=${PROJECT_NAME} --auto < /dev/null || exit 1 ;
     port="${ACTIVEPIECES_PORT}" ;
   else
-    ddev config --project-type=generic --webserver-type=generic --docroot="" --database="${ACTIVEPIECES_DATABASE}" --project-name=${PROJECT_NAME} --auto < /dev/null || exit 1 ;
+    activepieces_ddev_locked ddev config --project-type=generic --webserver-type=generic --docroot="" --database="${ACTIVEPIECES_DATABASE}" --project-name=${PROJECT_NAME} --auto < /dev/null || exit 1 ;
     port="${ACTIVEPIECES_STACK_PORT}" ;
   fi
   activepieces_write_own "${project_path}" || { echo "Activepieces' own files could not be written." ; exit 1 ; } ;
@@ -317,7 +328,7 @@ function activepieces_build() {
 
   if [ "${INSTALL}" == 'yes' ] ; then
     echo "Starting the project: the Community Edition of Activepieces ${ACTIVEPIECES_LINE} with PostgreSQL 17${runtime:+ on ${runtime}}; its first start runs its migrations, then fetches the pieces' metadata in the background (some minutes)." ;
-    ddev_up start -y < /dev/null || exit 1 ;
+    activepieces_ddev_locked ddev_up start -y < /dev/null || exit 1 ;
     activepieces_wait "${project_path}" || exit 1 ;
     activepieces_accounts "${project_path}" admin "${ACTIVEPIECES_ADMIN}" "${project_path}/${ACTIVEPIECES_OWN}/administrator-password" > /dev/null \
       || { echo "Activepieces' administrator could not be made." ; exit 1 ; } ;
@@ -421,4 +432,30 @@ PYEOF
   if [ -f "${feature}" ] && [ ! -f "${project_path}/tests/features/site.feature" ] ; then
     mkdir -p "${project_path}/tests/features" && cp "${feature}" "${project_path}/tests/features/site.feature" && echo "  tests/features/site.feature: a first feature" ;
   fi
+}
+
+# One ddev config, start, restart or delete at a time on this machine: each one can recreate DDEV's shared router,
+# and two at once can leave it removed, taking every *.ddev.site address down. The lock is the one the dashboard and
+# the core's ddev wrapper hold (WORKSPACE_DDEV_LOCK names another file); a caller that holds it already says so with
+# DDEV_ROUTER_LOCK_HELD, and then it is not taken again. The wait for it is plugin_activepieces_lock_wait seconds
+# (core/config/plugin.activepieces.settings.yml, 1800 by default). With no flock on the machine the command runs as before.
+function activepieces_ddev_locked() {
+  local lock="${WORKSPACE_DDEV_LOCK:-${WORKSPACE_ROOT}/.ddev-router.lock}" wait="${plugin_activepieces_lock_wait:-1800}" fd rc ;
+  [[ "${wait}" =~ ^[0-9]+$ ]] || wait=1800 ;
+  if [ -n "${DDEV_ROUTER_LOCK_HELD:-}" ] || ! command -v flock > /dev/null 2>&1 || ! { exec {fd}>> "${lock}" ; } 2> /dev/null ; then
+    "$@" ;
+    return $? ;
+  fi
+  if ! flock -x -n "${fd}" ; then
+    echo "Waiting for another ddev config or start on this machine to finish (${lock})." ;
+    if ! flock -x -w "${wait}" "${fd}" ; then
+      exec {fd}>&- ;
+      echo "The ddev lock ${lock} was not free after ${wait} s." ;
+      return 1 ;
+    fi
+  fi
+  ( exec {fd}>&- ; export DDEV_ROUTER_LOCK_HELD=1 ; "$@" ) ;
+  rc=$? ;
+  exec {fd}>&- ;
+  return ${rc} ;
 }
